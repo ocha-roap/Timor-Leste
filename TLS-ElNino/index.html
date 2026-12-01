@@ -4533,6 +4533,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
       </div>
       <button class="tl-btn tl-clear" hidden>Show all administrative posts</button>
     </div>
+    <p class="tl-note">Season 1 is the main cropping season. Season 2 is a shorter second season, mainly in the south, where maize and rice are planted twice a year.</p>
 
     <div class="tl-cols2">
       <div class="tl-block" id="planting">
@@ -4549,7 +4550,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
 
     <div class="tl-block" id="crop-table">
       <h2 class="tl-h">Crop calendar by suco</h2>
-      <p class="tl-note">One row per suco record for the selected season and crop: the month of planting (start of season), the growing months, and the month of harvest (end of season), as given by FAO. Records without planting and harvest dates are not listed. <span class="tl-sel" hidden>Only the administrative posts selected above.</span></p>
+      <p class="tl-note">One row per suco record for the selected season and crop: the month of planting (start of season), the growing months, and the month of harvest (end of season), as given by FAO. Records without planting and harvest dates are not listed: the season does not occur in every area. <span class="tl-sel" hidden>Only the administrative posts selected above.</span></p>
       <div class="tl-filters" style="box-shadow:none;padding:10px 12px">
         <label class="tl-field">Municipality
           <select class="tl-input" data-draw="cropmuni" data-source="crop_rows" aria-label="Municipality"></select>
@@ -4715,7 +4716,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
         <dt>Households short of drinking water</dt><dd>Timor-Leste Population and Housing Census 2022, question B14.B, by administrative post, as published in the UNICEF and UNOSAT story map <a href="https://storymaps.arcgis.com/stories/33fe156ee212462283c69dcaa8d0ed6e" target="_blank" rel="noopener">El Niño and Children in Timor-Leste</a>.</dd>
         <dt>Risk and vulnerability</dt><dd>INFORM sub-national risk model for Timor-Leste by FAO and UNOSAT, last updated February 2025 (<a href="https://unosat-geodrr.cern.ch/apps/TLS/FAO-DSS/" target="_blank" rel="noopener">UNOSAT FAO-DSS</a>).</dd>
         <dt>Crop calendars and potential impacts</dt><dd>OCHA ROAP, Asia and the Pacific El Niño Snapshot (28 August 2026): national crop calendar and expected impacts.</dd>
-        <dt>Crop calendar by suco</dt><dd>FAO crop phenology per suco for maize and rice, seasons 1 and 2: start, middle and end of season in dekads (10-day periods).</dd>
+        <dt>Crop calendar by suco</dt><dd>FAO and the Ministry of Agriculture, Livestock, Fisheries and Forestry (MALFF), crop phenology per suco for maize and rice, seasons 1 and 2: start, middle and end of season in dekads (10-day periods). Also available on the ASIS website: <a href="https://asis.mappf.gov.tl/fenologia" target="_blank" rel="noopener">asis.mappf.gov.tl</a>.</dd>
         <dt>Population</dt><dd>Total population 2025 by administrative post, from Populace. Ataúro is listed as its own municipality and Hatolia as Hatolia A and Hatolia B in that file; they are shown here under the Ataúro (Dili) and Hatolia administrative posts of the FAO boundaries.</dd>
         <dt>Administrative boundaries</dt><dd>Administrative posts from FAO and UNOSAT (February 2025); sucos from WFP (2022). The water maps use the WFP 2022 suco layer as it is, with the municipality, administrative post and suco lines taken from the same outlines.</dd>
         <dt>Basemap</dt><dd>UN OCHA ROAP Mapbox style, © Mapbox © OpenStreetMap.</dd>
@@ -6140,7 +6141,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     const first = season === 1 ? 7 : 1;
     const months = d3.range(12).map((i) => ((first - 1 + i) % 12) + 1);
     const val = (m, c) => d3.sum(rows.filter((r) => r.month === m && r.crop === c), (r) => r.n);
-    const W = Math.max(300, el.clientWidth || 520), H = 230, top = 22, bottom = 26;
+    const W = Math.max(300, el.clientWidth || 520), H = 240, top = 36, bottom = 26;
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const max = d3.max(months, (m) => d3.max(crops, (c) => val(m, c))) || 1;
     const y = d3.scaleLinear([0, max], [H - bottom, top]).nice();
@@ -6148,12 +6149,21 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     const x = d3.scaleBand(months, [left, W - 4]).padding(0.25);
     const xi = d3.scaleBand(crops, [0, x.bandwidth()]).padding(0.08);
     const per = TL.period();
-    [[per && per.month, 'Observed'], [per && per.fc_month, 'CDI']].forEach(([m, label]) => {
-      if (!m) return;
-      svg.append('rect').attr('x', x(m) - x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', top - 16).attr('height', H - bottom - top + 16)
-        .style('fill', 'var(--brand)').style('opacity', 0.1);
-      svg.append('text').attr('class', 'tl-ax').attr('x', x(m) + x.bandwidth() / 2).attr('y', top - 6).attr('text-anchor', 'middle').style('fill', 'var(--brand)').style('font-weight', 700).text(label);
+    // Observation month and CDI month as two shaded bands, each named at its top, centred in the band. The names sit
+    // above the tallest bar's value (top margin), and the text shrinks to fit the band when the chart is narrow.
+    const bands = [[per && per.month, 'Observed', 0.1], [per && per.fc_month, 'CDI', 0.1]].filter(([m]) => m);
+    const names = bands.map(([m, label, op]) => {
+      const bx = x(m) - x.step() * x.paddingInner() / 2, bw = x.step();
+      svg.append('rect').attr('x', bx).attr('width', bw).attr('y', 0).attr('height', H - bottom)
+        .style('fill', 'var(--brand)').style('opacity', op);
+      const t = svg.append('text').attr('x', bx + bw / 2).attr('y', 14).attr('text-anchor', 'middle')
+        .style('font-size', '12px').style('font-weight', 700).style('fill', 'var(--brand)').text(label);
+      const tw = t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0;
+      return [t, tw > bw - 4 ? 12 * (bw - 4) / tw : 12];
     });
+    // Both names at one size: the size that fits the longer one
+    const fs = Math.max(8, d3.min(names, (d) => d[1]) || 12).toFixed(1) + 'px';
+    names.forEach(([t]) => t.style('font-size', fs));
     y.ticks(4).forEach((t) => {
       svg.append('line').attr('x1', left).attr('x2', W).attr('y1', y(t)).attr('y2', y(t)).style('stroke', t === 0 ? 'var(--color-fg)' : 'var(--color-border-line)');
       svg.append('text').attr('class', 'tl-ax').attr('x', left - 6).attr('y', y(t) + 4).attr('text-anchor', 'end').text(d3.format(',')(t));
