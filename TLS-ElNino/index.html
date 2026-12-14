@@ -3727,7 +3727,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     water_census: d3.csvParse(text('water_census')),
     water_lines: JSON.parse(text('water_lines')),
   };
-  const DEFAULTS = { layer: 'CDI', ap: [], period: null, dim: 'risk', ind: 'informscore', season: 1, crop: 'all', cmuni: '', cap: '', wlayer: 'dnras', hyears: [], hmuns: [], hfrom: null, hto: null, ipc: 'current' };
+  const DEFAULTS = { layer: 'CDI', ap: [], muns: [], period: null, dim: 'risk', ind: 'informscore', season: 1, crop: 'all', cmuni: '', cap: '', wlayer: 'dnras', hyears: [], hmuns: [], hfrom: null, hto: null, ipc: 'current' };
   let params = { ...DEFAULTS };
   const draws = new Map();
   const listeners = [];
@@ -3829,7 +3829,8 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
   .tl-btn:hover { border-color: var(--brand); color: var(--brand-dark); }
   .tl-summary { display: grid; gap: 10px; }
   .tl-summary .tl-lead { font-size: 15.5px; line-height: 1.6; max-width: none; }
-  .tl-more { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
+  /* (not .tl-more: that class is the Show all / Show fewer buttons, whose click handler hides its siblings) */
+  .tl-moreinfo { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; }
   .tl-prose { display: grid; gap: 10px; }
   .tl-prose p { margin: 0; font-size: 14.5px; line-height: 1.65; }  .tl-linkbtn { display: inline-block; justify-self: start; text-decoration: none; background: var(--brand); border-color: var(--brand); color: #fff; }
   .tl-linkbtn:hover { background: #fff; border-color: var(--brand); color: var(--brand); }
@@ -3854,11 +3855,25 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
   /* Country key figures: the water sources start a row of their own, and their source note runs under it */
   .tl-kfs .tl-kfrow2 { grid-column-start: 1; }
   .tl-kfs .tl-kffoot { grid-column: 1 / -1; margin: 0; padding: 0 14px; }
+  /* Overview country key figures: five columns spread edge to edge, so the first starts under the text above and the
+     last ends at its right edge; the water figures sit under the first three columns */
+  #key-figures { grid-template-columns: repeat(5, minmax(0, 13.5rem)); justify-content: space-between; column-gap: 24px; }
+  #key-figures .tl-kf { padding-left: 0; padding-right: 0; }
+  #key-figures .tl-kffoot { padding: 0; }
+  @media (max-width: 900px) { #key-figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); justify-content: stretch; } }
   /* Key figures: plain white, just the icon and the figure */
   .tl-kf { display: grid; gap: 6px; align-content: start; padding: 12px 14px; background: none; border: 0; border-radius: 0; box-shadow: none; text-align: left; font: inherit; color: inherit; min-width: 0; }
   button.tl-kf { cursor: pointer; }
   .tl-fig { font-weight: 700; font-size: 1.9rem; line-height: 1.05; color: var(--brand-dark); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .tl-fig.tl-ph { color: #c8ced6; letter-spacing: .06em; }
+  /* Key figures: the figure opens its section (or the country profile), the source in brackets opens the source */
+  a.tl-figlink { text-decoration: none; justify-self: start; cursor: pointer; border-bottom: 2px solid transparent; transition: border-color 150ms; }
+  a.tl-figlink:hover, a.tl-figlink:focus-visible { border-bottom-color: var(--brand); }
+  a.tl-src { color: var(--brand-dark); text-decoration: underline; text-underline-offset: 2px; }
+  a.tl-src:hover { color: #000; }
+  /* ENSO phase timeline: scrolls sideways on narrow screens rather than squeezing its labels */
+  .tl-ensophase { overflow-x: auto; }
+  .tl-ensophase > .tl-chart { min-width: 900px; }
   .tl-fig.sm { font-size: 1.25rem; line-height: 1.15; }
   .tl-kf-label { font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--color-fg-muted); display: flex; gap: 6px; align-items: center; }
   .tl-kf-note { font-size: 12.5px; color: var(--color-fg-muted); line-height: 1.4; overflow-wrap: anywhere; }
@@ -4072,58 +4087,58 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     <!-- Country summary: OCHA ROAP El Niño snapshot, Timor-Leste country profile -->
     <div class="tl-summary">
       <p class="tl-lead">Timor-Leste is among the five countries of highest immediate concern, with drier conditions expected through all three waves. Drought conditions are spreading ahead of the main planting season, anticipatory-action thresholds have been exceeded in 62 of the 65 administrative posts, and the country is shifting from El Niño monitoring to coordinated anticipatory action.</p>
-      <p class="tl-more">More information: <a class="tl-btn tl-linkbtn" href="https://ocharoap.web.app/elnino-dashboard/timor-leste.html" target="_blank" rel="noopener">Visit country profile ↗</a></p>
+      <p class="tl-moreinfo">More information: <a class="tl-btn tl-linkbtn" href="https://ocharoap.web.app/elnino-dashboard/timor-leste.html" target="_blank" rel="noopener">Visit country profile ↗</a></p>
     </div>
     <!-- Country key figures: OCHA ROAP El Niño snapshot, Timor-Leste country profile (November 2026) -->
     <div class="tl-kfs" id="key-figures">
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 36.856" aria-hidden="true" focusable="false"><g fill="currentColor" data-name="Layer 2"><path d="M47 22.856H1a1 1 0 0 0-1 1 13 13 0 0 0 13 13h22a13 13 0 0 0 13-13 1 1 0 0 0-1-1M20.888 12.08l-2.487-.667a5 5 0 0 0-6.124 3.535l-.176.658 2.487.667a5 5 0 0 0 6.124-3.536ZM20.333 17.812l2.487.667a5 5 0 0 0 6.124-3.536l.176-.658-2.487-.667a5 5 0 0 0-6.124 3.536ZM28.564 20.018l2.488.666a5 5 0 0 0 6.124-3.535l.176-.659-2.488-.666a5 5 0 0 0-6.123 3.536ZM19.136 8.669l2.488.666.176-.658a5 5 0 0 0-3.535-6.124l-2.488-.666-.176.658a5 5 0 0 0 3.535 6.124M27.368 10.874l2.487.667.177-.658a5 5 0 0 0-3.536-6.124l-2.487-.667-.177.659a5 5 0 0 0 3.536 6.123M35.6 13.08l2.487.667.176-.659a5 5 0 0 0-3.535-6.123l-2.487-.667-.177.658A5 5 0 0 0 35.6 13.08M45.951 17.324a1.42 1.42 0 0 0-1.004-1.74l-5.03-1.347-.736 2.744 5.03 1.348a1.42 1.42 0 0 0 1.74-1.005M5.976 11.024a1.42 1.42 0 0 0-.735 2.744l3.659.98a1.42 1.42 0 1 0 .735-2.743ZM8.182 2.793l3.659.98a1.42 1.42 0 0 0 .735-2.744L8.917.05a1.42 1.42 0 1 0-.735 2.744M3.053 7.3l10.061 2.696a1.42 1.42 0 1 0 .735-2.744L3.79 4.556A1.42 1.42 0 0 0 3.052 7.3" style="fill: currentColor;"></path></g></svg></span>
-        <span class="tl-fig">364,000</span>
+        <a class="tl-fig tl-figlink" href="#ipc" data-jump="ipc" title="Go to Historical food insecurity (IPC), 2023–2024">364,000</a>
         <span class="tl-kf-label">Food insecurity</span>
-        <span class="tl-kf-note">People (27%) in IPC Phase 3 or above in May–September 2024, including up to 22,000 in Phase 4 · IPC</span>
+        <span class="tl-kf-note">People (27%) in IPC Phase 3 or above in May–September 2024, including up to 22,000 in Phase 4 (<a class="tl-src" href="https://www.ipcinfo.org/ipc-country-analysis/details-map/en/c/1156859/?iso3=TLS" target="_blank" rel="noopener">IPC</a>)</span>
       </div>
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48.001 34" aria-hidden="true" focusable="false"><g data-name="Layer 2"><g fill="currentColor" data-name="Editable Icons"><path d="M1.503 18.979a1.5 1.5 0 0 0 1.5-1.5 6.22 6.22 0 0 1 3-5.36V21a4 4 0 0 0 8 0v-8.879a6.22 6.22 0 0 1 2.996 5.358 1.5 1.5 0 0 0 3 0l-.001-.026.001-.013a4.75 4.75 0 0 1 1.005-2.937V18a2.999 2.999 0 0 0 5.997 0v-3.5a4.75 4.75 0 0 1 1.005 2.939l-.002.039a1.5 1.5 0 0 0 3 0 6.64 6.64 0 0 1 3.997-5.693L33.073 19a5.018 5.018 0 1 0 9.843 0l-1.915-7.214a6.64 6.64 0 0 1 4 5.693 1.5 1.5 0 0 0 3 0c0-5.389-4.298-9.453-9.998-9.453a9.92 9.92 0 0 0-8.652 4.594 6.704 6.704 0 0 0-10.697.001A9.92 9.92 0 0 0 10 8.026C4.3 8.026.003 12.09.003 17.48a1.5 1.5 0 0 0 1.5 1.5" style="fill: currentColor;"></path><circle cx="38.003" cy="3" r="3" style="fill: currentColor;"></circle><circle cx="10.002" cy="3" r="3" style="fill: currentColor;"></circle><path d="M24.002 8a2.505 2.505 0 1 0-2.505-2.505A2.505 2.505 0 0 0 24.002 8M46 30H2a2 2 0 0 0 0 4h44a2 2 0 0 0 0-4" style="fill: currentColor;"></path></g></g></svg></span>
-        <span class="tl-fig">500,000+</span>
+        <a class="tl-fig tl-figlink" href="https://ocharoap.web.app/elnino-dashboard/timor-leste.html" target="_blank" rel="noopener" title="Open the Timor-Leste country profile (new tab)">500,000+</a>
         <span class="tl-kf-label">Under a severe El Niño</span>
-        <span class="tl-kf-note">Could face IPC Phase 3+, an increase of 40–48 per cent · WFP</span>
+        <span class="tl-kf-note">Could face IPC Phase 3+, an increase of 40–48 per cent (<a class="tl-src" href="https://docs.wfp.org/api/documents/WFP-0000176584/download/" target="_blank" rel="noopener">WFP</a>)</span>
       </div>
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M29.6 19.8c-.4-.5-1-.8-1.6-.8H10.2c-.7 0-1.4.4-1.8 1.1L.2 36.6c-.4.8-.2 1.8.4 2.4 0 0 12.2 9 17.4 9 .9 0 1.7-.4 2.2-1.1.4-.5.7-1.2.8-1.9 0-1 0-3-3-4-4.2-1.6-7.1-2.4-8.2-3-.6-.3-1-.8-.7-1.4 1.2-2.4 1.8-4.9 1.9-7.6 0-2 1-3 2-3s2 1 2 3c0 3.4 5 7.4 6.6 8.6.3.2.4.6.4.9 0 1.5-.2 4.5 2.5 4.5C28 43 36 38 36 33c0-4.1-4.7-10.9-6.4-13.2M24 34c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4M12 7c0-3.9 3.1-7 7-7s7 3.1 7 7-3.1 7-7 7-7-3.1-7-7" style="fill: currentColor;"></path></svg></span>
-        <span class="tl-fig">44.9%</span>
+        <a class="tl-fig tl-figlink" href="https://ocharoap.web.app/elnino-dashboard/timor-leste.html" target="_blank" rel="noopener" title="Open the Timor-Leste country profile (new tab)">44.9%</a>
         <span class="tl-kf-label">Child stunting</span>
-        <span class="tl-kf-note">Of children under five stunted; 18.5% wasted · DHS 2025–2026</span>
+        <span class="tl-kf-note">Of children under five stunted; 18.5% wasted (<a class="tl-src" href="https://dhsprogram.com/publications/publication-PR165-Preliminary-Reports-Key-Indicators-Reports.cfm" target="_blank" rel="noopener">DHS 2025–2026</a>)</span>
       </div>
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 48" aria-hidden="true" focusable="false"><g fill="currentColor" data-name="Layer 2"><path d="M5 21h1v-3a5 5 0 0 0-5-5H0v3a5 5 0 0 0 5 5M5 30h1v-3a5 5 0 0 0-5-5H0v3a5 5 0 0 0 5 5M6 36a5 5 0 0 0-5-5H0v3a5 5 0 0 0 5 5h1ZM9 18v3h1a5 5 0 0 0 5-5v-3h-1a5 5 0 0 0-5 5M9 27v3h1a5 5 0 0 0 5-5v-3h-1a5 5 0 0 0-5 5M9 36v3h1a5 5 0 0 0 5-5v-3h-1a5 5 0 0 0-5 5M6 46.5a1.5 1.5 0 0 0 3 0V41H6ZM1.5 11A1.5 1.5 0 0 0 3 9.5v-4a1.5 1.5 0 0 0-3 0v4A1.5 1.5 0 0 0 1.5 11M13.5 4A1.5 1.5 0 0 0 12 5.5v4a1.5 1.5 0 0 0 3 0v-4A1.5 1.5 0 0 0 13.5 4M7.5 14A1.5 1.5 0 0 0 9 12.5v-11a1.5 1.5 0 0 0-3 0v11A1.5 1.5 0 0 0 7.5 14M28.278 21.221l.965.26.777-2.898a5 5 0 0 0-3.536-6.124l-.966-.259-.776 2.898a5 5 0 0 0 3.536 6.123M25.948 29.915l.966.259.777-2.898a5 5 0 0 0-3.536-6.124l-.966-.259-.776 2.898a5 5 0 0 0 3.535 6.124M24.585 38.867l.776-2.898a5 5 0 0 0-3.535-6.124l-.966-.258-.777 2.897a5 5 0 0 0 3.536 6.124ZM32.918 19.359l-.777 2.898.966.259a5 5 0 0 0 6.124-3.536l.776-2.898-.966-.258a5 5 0 0 0-6.123 3.535M30.588 28.052l-.776 2.898.966.259a5 5 0 0 0 6.124-3.536l.776-2.897-.966-.26a5 5 0 0 0-6.124 3.536M28.259 36.746l-.776 2.897.965.26a5 5 0 0 0 6.124-3.536l.777-2.898-.966-.259a5 5 0 0 0-6.124 3.536M22.644 46.111a1.5 1.5 0 0 0 2.897.777l1.424-5.313-2.898-.776ZM27.485 10.656a1.5 1.5 0 0 0 1.837-1.06l1.035-3.864a1.5 1.5 0 1 0-2.897-.776l-1.036 3.863a1.5 1.5 0 0 0 1.061 1.837M40.888 7a1.5 1.5 0 0 0-1.837 1.061l-1.036 3.864a1.5 1.5 0 0 0 2.898.777l1.035-3.864A1.5 1.5 0 0 0 40.888 7M32.504 15.107a1.5 1.5 0 0 0 1.837-1.06L37.188 3.42a1.5 1.5 0 1 0-2.898-.776L31.443 13.27a1.5 1.5 0 0 0 1.061 1.837" style="fill: currentColor;"></path></g></svg></span>
-        <span class="tl-fig">70%</span>
+        <a class="tl-fig tl-figlink" href="https://ocharoap.web.app/elnino-dashboard/timor-leste.html" target="_blank" rel="noopener" title="Open the Timor-Leste country profile (new tab)">70%</a>
         <span class="tl-kf-label">Depend on agriculture</span>
-        <span class="tl-kf-note">About 70 per cent of the population relies on agriculture for food and income</span>
+        <span class="tl-kf-note">About 70 per cent of the population relies on agriculture for food and income (<a class="tl-src" href="https://reliefweb.int/report/papua-new-guinea/asia-and-pacific-snapshot-el-nino-middle-east-crisis-12-november-2026" target="_blank" rel="noopener">OCHA El Niño snapshot</a>)</span>
       </div>
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="currentColor" data-name="Layer 2"><path d="M45.5 43H35V19.954A4.04 4.04 0 0 1 39.046 16 3.96 3.96 0 0 1 43 19.954q.002.023.005.046H43v.688a3.49 3.49 0 0 0-2 3.15c0 1.75 2.867 5.435 3.412 6.119a.112.112 0 0 0 .177 0c.544-.684 3.411-4.369 3.411-6.118a3.49 3.49 0 0 0-2-3.15V20h-.005c0-.016.005-.03.005-.046A6.96 6.96 0 0 0 39.046 13 7.04 7.04 0 0 0 32 19.954V25h-2.5a4 4 0 0 0-.5.03A5.534 5.534 0 0 0 24.03 30a4 4 0 0 0-.03.5v1.188a3.49 3.49 0 0 0-2 3.15c0 1.75 2.867 5.435 3.412 6.119a.112.112 0 0 0 .177 0c.544-.684 3.411-4.369 3.411-6.118a3.49 3.49 0 0 0-2-3.15V30.5a2.5 2.5 0 0 1 2.5-2.5H32v15H2.5a2.5 2.5 0 0 0 0 5h43a2.5 2.5 0 0 0 0-5M12.5 6A1.5 1.5 0 0 0 14 4.5v-3a1.5 1.5 0 0 0-3 0v3A1.5 1.5 0 0 0 12.5 6M11 20.5v3a1.5 1.5 0 0 0 3 0v-3a1.5 1.5 0 0 0-3 0M19.218 7.904l2.12-2.122a1.5 1.5 0 1 0-2.12-2.12l-2.122 2.12a1.5 1.5 0 0 0 2.122 2.122M5.782 17.096l-2.12 2.122a1.5 1.5 0 0 0 2.12 2.12l2.122-2.12a1.5 1.5 0 0 0-2.122-2.122M19 12.5a1.5 1.5 0 0 0 1.5 1.5h3a1.5 1.5 0 0 0 0-3h-3a1.5 1.5 0 0 0-1.5 1.5M1.5 14h3a1.5 1.5 0 0 0 0-3h-3a1.5 1.5 0 0 0 0 3M17.096 17.096a1.5 1.5 0 0 0 0 2.122l2.122 2.12a1.5 1.5 0 0 0 2.12-2.12l-2.12-2.122a1.5 1.5 0 0 0-2.122 0M5.782 7.904a1.5 1.5 0 0 0 2.122-2.122l-2.122-2.12a1.5 1.5 0 0 0-2.12 2.12Z" style="fill: currentColor;"></path><circle cx="12.5" cy="12.5" r="4.5" style="fill: currentColor;"></circle></g></svg></span>
-        <span class="tl-fig">30–50%</span>
+        <a class="tl-fig tl-figlink" href="#cdi-map" data-jump="cdi-map" data-layer="CHIRPS" title="Go to the map of rainfall anomaly (CHIRPS)">30–50%</a>
         <span class="tl-kf-label">Rainfall deficit</span>
-        <span class="tl-kf-note">Late October, in parts of central and eastern Timor-Leste</span>
+        <span class="tl-kf-note">Late October, in parts of central and eastern Timor-Leste (<a class="tl-src" href="https://reliefweb.int/report/papua-new-guinea/asia-and-pacific-snapshot-el-nino-middle-east-crisis-12-november-2026" target="_blank" rel="noopener">OCHA El Niño snapshot</a>)</span>
       </div>
       <!-- Second row: water sources at risk in the dry season (DNRAS), with the source in a note below -->
       <div class="tl-kf tl-kfrow2">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M42.32 31.17c1.24 1.69 5.68 7.95 5.68 10.81a6 6 0 1 1-12 0c0-2.86 4.44-9.12 5.68-10.81a.39.39 0 0 1 .64 0M2 1h3a2 2 0 0 1 2 2v5h12V3h-4.5a1.5 1.5 0 0 1 0-3h14a1.5 1.5 0 0 1 0 3H24v5h10.15A11.87 11.87 0 0 1 46 19.85V22h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H37a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1v-2.15A3.86 3.86 0 0 0 34.15 16H7v5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2"/></svg></span>
-        <span class="tl-fig">185</span>
+        <a class="tl-fig tl-figlink" href="#water" data-jump="water" title="Go to Water sources at risk in the dry season (DNRAS)">185</a>
         <span class="tl-kf-label">Water sources at risk*</span>
-        <span class="tl-kf-note">Water sources whose flow declines in the dry season</span>
+        <span class="tl-kf-note">Water sources whose flow declines in the dry season (DNRAS)</span>
       </div>
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 48" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.43.21a.545.545 0 0 0-.86 0C13.93 3.61 0 21.92 0 30.61A17.2 17.2 0 0 0 17 48a17.2 17.2 0 0 0 17-17.39c0-8.69-13.93-27-16.57-30.4M21.5 41a1.5 1.5 0 0 1 0-3c2.48 0 4.5-2.47 4.5-5.5a1.5 1.5 0 0 1 3 0c0 4.69-3.36 8.5-7.5 8.5" data-name="Layer 2" style="fill: currentColor;"></path></svg></span>
-        <span class="tl-fig">54</span>
+        <a class="tl-fig tl-figlink" href="#water" data-jump="water" title="Go to Water sources at risk in the dry season (DNRAS)">54</a>
         <span class="tl-kf-label">Under 10 litres*</span>
-        <span class="tl-kf-note">Of these water sources give less than 10 litres per person a day</span>
+        <span class="tl-kf-note">Of these water sources give less than 10 litres per person a day (DNRAS)</span>
       </div>
       <div class="tl-kf">
         <span class="tl-ico" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32.007 44" aria-hidden="true" focusable="false"><path fill="currentColor" d="M30.994 0H1.014a.96.96 0 0 0-1.01.99l3.7 40.49A2.927 2.927 0 0 0 6.714 44h18.58a2.927 2.927 0 0 0 3.01-2.52l3.7-40.49a.96.96 0 0 0-1.01-.99m-4.77 20.24a13 13 0 0 0-2.6-.24 11.5 11.5 0 0 0-5.31 1.17 7.65 7.65 0 0 1-3.69.83 7.64 7.64 0 0 1-3.68-.83A11.4 11.4 0 0 0 5.764 20L4.304 4h23.4Z" style="fill: currentColor;"></path></svg></span>
-        <span class="tl-fig">120 L/s</span>
+        <a class="tl-fig tl-figlink" href="#water" data-jump="water" title="Go to Water sources at risk in the dry season (DNRAS)">120 L/s</a>
         <span class="tl-kf-label">Dili water intake</span>
-        <span class="tl-kf-note">Flow at the Tohumeta-Comoro intake in October, down from 166 litres per second</span>
+        <span class="tl-kf-note">Flow at the Tohumeta-Comoro intake in October, down from 166 litres per second (<a class="tl-src" href="https://reliefweb.int/report/papua-new-guinea/asia-and-pacific-snapshot-el-nino-middle-east-crisis-12-november-2026" target="_blank" rel="noopener">OCHA El Niño snapshot</a>)</span>
       </div>
       <p class="tl-kf-note tl-kffoot">* DNRAS, list of villages experiencing water scarcity and list of water sources at risk in the dry season (Baucau, Bobonaro, Ermera, Manatuto).</p>
     </div>
@@ -4138,9 +4153,25 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     </div>
 
     <div class="tl-filters">
-      <label class="tl-field">Data period
-        <select class="tl-input" data-draw="periodsel" data-source="periods" aria-label="Data period"></select>
+      <label class="tl-field">Year
+        <select class="tl-input" data-draw="yearsel" data-source="periods" aria-label="Year"></select>
       </label>
+      <label class="tl-field">Month
+        <select class="tl-input" data-draw="monthsel" data-source="periods" aria-label="Month"></select>
+      </label>
+      <div class="tl-field">Municipality
+        <div class="tl-ms tl-mms">
+          <button class="tl-input tl-ms-btn" type="button" aria-haspopup="true" aria-expanded="false"><span data-draw="munsummary" data-source="ap_view">—</span><span class="tl-ms-caret" aria-hidden="true">▾</span></button>
+          <div class="tl-ms-panel" hidden>
+            <input class="tl-input tl-ms-search" type="search" placeholder="Find municipality" aria-label="Find municipality">
+            <div class="tl-ms-list" data-draw="munlist" data-source="ap_view"></div>
+            <div class="tl-ms-foot">
+              <button class="tl-btn tl-ms-clear" type="button">Clear all</button>
+              <button class="tl-btn tl-ms-done" type="button" aria-pressed="true">Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="tl-field">Administrative post
         <div class="tl-ms">
           <button class="tl-input tl-ms-btn" type="button" aria-haspopup="true" aria-expanded="false"><span data-draw="apsummary" data-source="ap_view">—</span><span class="tl-ms-caret" aria-hidden="true">▾</span></button>
@@ -4192,7 +4223,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
 
       <div class="tl-block" id="cdi-rank">
         <h2 class="tl-h">Most affected administrative posts<details class="tl-info"><summary aria-label="About the operational categories">i</summary><div class="tl-info-pop"><p>Operational categories follow the National Drought Anticipatory Action Protocol: CDI below 0.60 (60%), routine monitoring; 0.60 to below 0.70, watch and preparedness; 0.70 or above, trigger assessment. The 0.70 threshold should be considered together with technical review and field validation before anticipatory action is activated.</p></div></details></h2>
-        <p class="tl-note"><span data-draw="layername">—</span>, most severe first, with the operational category of each administrative post. Click a bar to select.</p>
+        <p class="tl-note"><span data-draw="layername">—</span>, most severe first<span data-draw="rankcat" data-source="ap_view">, with the operational category of each administrative post</span>. Click a bar to select.</p>
         <div class="tl-chart" data-draw="rank" data-kind="cdi" data-source="ap_view">—</div>
         <div>
           <button class="tl-btn tl-more" data-more="all">Show all</button>
@@ -4285,6 +4316,9 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     <div class="tl-block" id="enso">
       <p class="tl-kicker">Climate driver context</p>
       <h2 class="tl-h">ENSO and IOD outlook<details class="tl-info"><summary aria-label="About this card">i</summary><div class="tl-info-pop"><p>El Niño–Southern Oscillation (ENSO, measured by the Relative Oceanic Niño Index, RONI) and the Indian Ocean Dipole (IOD, measured by the Dipole Mode Index, DMI) are national-scale climate indices, not administrative post measurements. In the CDI they enter as one score for the whole country (0, 0.5 or 1), weighted 20 per cent for ENSO and 10 per cent for IOD.</p></div></details></h2>
+      <!-- ENSO phase timeline: La Niña, neutral, El Niño (onset, strong, peak, decay), with a marker for the current month, as on the OCHA ROAP El Niño snapshot -->
+      <h3 class="tl-h" style="font-size:15px">ENSO phase and forecast milestones</h3>
+      <div class="tl-ensophase"><div class="tl-chart" data-draw="ensophase">—</div></div>
       <div class="tl-stats">
         <div class="tl-stat"><span class="k">ENSO state</span><span class="v" style="font-size: 1.5rem">Very strong El Niño</span><span class="n">NOAA CPC (12 November 2026): El Niño Advisory; El Niño continues to strengthen, with Niño 3.4 at +2.5°C and a strong to very strong El Niño likely through January–March 2027 (over 79 per cent chance). RONI outlook +2.50°C for October–December, 100 per cent chance of a very strong event (2.0°C or more). WMO (21 October 2026): Niño 3.4 forecast at about +3.8°C for November 2026–January 2027, peaking around December. CDI score: <b data-draw="enso" data-source="ap_view" data-what="enso">—</b>.</span></div>
         <div class="tl-stat"><span class="k">IOD state</span><span class="v" style="font-size: 1.5rem">Positive IOD, declining</span><span class="n">WMO (21 October 2026): the positive Indian Ocean Dipole is predicted to decline towards normal, with a seasonal anomaly of about +0.3°C for November 2026–January 2027. CDI score: <b data-draw="enso" data-source="ap_view" data-what="iod">—</b>.</span></div>
@@ -4387,7 +4421,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
       </div>
       <div class="tl-hs" data-draw="hslider" data-source="hist_view">—</div>
       <h3 class="tl-h" style="font-size:15px">Administrative posts by operational category</h3>
-      <p class="tl-note">Number of administrative posts in watch and preparedness and in trigger assessment, month by month; the others are under routine monitoring. Point at the chart for the counts of a month.</p>
+      <p class="tl-note">Number of administrative posts in each operational category, month by month, in the colours of the CDI map: routine monitoring (CDI below 0.60), watch and preparedness (0.60 to below 0.70) and trigger assessment (0.70 or above). Point at the chart for the counts of a month.</p>
       <div class="tl-chart" data-draw="hcount" data-source="hist_view">—</div>
       <h3 class="tl-h" style="font-size:15px">CDI by administrative post and month</h3>
       <p class="tl-note">One row per administrative post, grouped by municipality; one column per month, coloured as the CDI map.</p>
@@ -4443,6 +4477,19 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
           <option value="cc8">Aquaculture</option>
         </select>
       </label>
+      <div class="tl-field">Municipality
+        <div class="tl-ms tl-mms">
+          <button class="tl-input tl-ms-btn" type="button" aria-haspopup="true" aria-expanded="false"><span data-draw="munsummary" data-source="ap_view">—</span><span class="tl-ms-caret" aria-hidden="true">▾</span></button>
+          <div class="tl-ms-panel" hidden>
+            <input class="tl-input tl-ms-search" type="search" placeholder="Find municipality" aria-label="Find municipality">
+            <div class="tl-ms-list" data-draw="munlist" data-source="ap_view"></div>
+            <div class="tl-ms-foot">
+              <button class="tl-btn tl-ms-clear" type="button">Clear all</button>
+              <button class="tl-btn tl-ms-done" type="button" aria-pressed="true">Done</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="tl-field">Administrative post
         <div class="tl-ms">
           <button class="tl-input tl-ms-btn" type="button" aria-haspopup="true" aria-expanded="false"><span data-draw="apsummary" data-source="ap_view">—</span><span class="tl-ms-caret" aria-hidden="true">▾</span></button>
@@ -4595,6 +4642,19 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
           <button class="tl-btn tl-crop" data-crop="all" aria-pressed="true">Maize and rice</button>
           <button class="tl-btn tl-crop" data-crop="maize" aria-pressed="false">Maize</button>
           <button class="tl-btn tl-crop" data-crop="rice" aria-pressed="false">Rice</button>
+        </div>
+      </div>
+      <div class="tl-field">Municipality
+        <div class="tl-ms tl-mms">
+          <button class="tl-input tl-ms-btn" type="button" aria-haspopup="true" aria-expanded="false"><span data-draw="munsummary" data-source="ap_view">—</span><span class="tl-ms-caret" aria-hidden="true">▾</span></button>
+          <div class="tl-ms-panel" hidden>
+            <input class="tl-input tl-ms-search" type="search" placeholder="Find municipality" aria-label="Find municipality">
+            <div class="tl-ms-list" data-draw="munlist" data-source="ap_view"></div>
+            <div class="tl-ms-foot">
+              <button class="tl-btn tl-ms-clear" type="button">Clear all</button>
+              <button class="tl-btn tl-ms-done" type="button" aria-pressed="true">Done</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="tl-field">Administrative post
@@ -4932,9 +4992,23 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
       return d.status === 'ok' && per ? d.data.filter((r) => r.period === per.period) : [];
     },
     // The admin post filter takes several posts: `ap` is a list of codes (an older single code still reads)
-    aps: () => { const a = dash.params().ap; return Array.isArray(a) ? a : a ? [a] : []; },
+    // Municipalities ticked in the Municipality filter (`muns`); with no administrative post ticked, every post of
+    // those municipalities counts as selected, and the post list shows only their posts
+    muns: () => { const a = dash.params().muns; return Array.isArray(a) ? a : a ? [a] : []; },
+    apMun: () => { const d = dash.data('ap_view'); return d.status === 'ok' ? new Map(d.data.map((r) => [r.ADM2_CODE, r.municipality])) : new Map(); },
+    apsRaw: () => { const a = dash.params().ap; return Array.isArray(a) ? a : a ? [a] : []; },
+    aps: () => {
+      const a = TL.apsRaw(), m = TL.muns();
+      if (!m.length) return a;
+      const mm = TL.apMun(), inM = (c) => m.includes(mm.get(c)), k = a.filter(inM);
+      return k.length ? k : [...mm.keys()].filter(inM);
+    },
     isSel: (code) => TL.aps().includes(code),
-    toggle: (code) => { const a = TL.aps(); dash.setParams({ ap: a.includes(code) ? a.filter((c) => c !== code) : [...a, code] }); },
+    // A post clicked on a map, bar or table: ticked or unticked; a post outside the ticked municipalities clears them
+    toggle: (code) => {
+      const a = TL.apsRaw(), m = TL.muns(), out = m.length && !m.includes(TL.apMun().get(code));
+      dash.setParams({ ap: a.includes(code) ? a.filter((c) => c !== code) : [...(out ? [] : a), code], ...(out ? { muns: [] } : {}) });
+    },
     // Rows of the selected posts; with nothing selected, every post
     pool: () => { const a = TL.aps(), rows = TL.rows(); return a.length ? rows.filter((r) => a.includes(r.ADM2_CODE)) : rows; },
     infPool: () => {
@@ -5225,6 +5299,15 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     if (which === 'hist') dash.draw('hheat'); else { dash.draw('wrank'); dash.draw('wtext'); }
   }));
 
+  // Key figures: a figure with data-jump scrolls to its section on the Overview page (and may switch the map layer),
+  // without changing the page link
+  document.querySelectorAll('[data-jump]').forEach((a) => a.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    if (a.dataset.layer) dash.setParams({ layer: a.dataset.layer });
+    showPage('overview');
+    const t = document.getElementById(a.dataset.jump);
+    if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+  }));
   document.querySelectorAll('.tl-layer').forEach((b) => b.addEventListener('click', () => dash.setParams({ layer: b.dataset.layer })));
   document.querySelectorAll('.tl-wlayer').forEach((b) => b.addEventListener('click', () => dash.setParams({ wlayer: b.dataset.wlayer })));
   // A risk dimension from the menu bar dropdown opens the Risk and vulnerability page on that dimension
@@ -5236,13 +5319,37 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
   document.querySelectorAll('.tl-ind').forEach((s) => s.addEventListener('change', () => dash.setParams({ ind: s.value })));
   document.querySelectorAll('.tl-season').forEach((b) => b.addEventListener('click', () => dash.setParams({ season: Number(b.dataset.season) })));
   document.querySelectorAll('.tl-crop').forEach((b) => b.addEventListener('click', () => dash.setParams({ crop: b.dataset.crop })));
-  document.querySelectorAll('.tl-clear').forEach((b) => b.addEventListener('click', () => dash.setParams({ ap: [] })));
+  document.querySelectorAll('.tl-clear').forEach((b) => b.addEventListener('click', () => dash.setParams({ ap: [], muns: [] })));
   // Administrative post multi-select: a button that opens a panel of checkboxes grouped by municipality
   const msClose = (ms) => {
     ms.querySelectorAll('.tl-ms-panel').forEach((p) => { p.hidden = true; });
     ms.querySelectorAll('.tl-ms-btn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   };
-  document.querySelectorAll('.tl-ms:not(.tl-hms)').forEach((ms) => {
+  // Municipality multi-select: ticking municipalities keeps only the ticked posts that lie in them
+  document.querySelectorAll('.tl-mms').forEach((ms) => {
+    const set = (vals) => { const TL = window.TL, mm = TL.apMun(); dash.setParams({ muns: vals, ap: vals.length ? TL.apsRaw().filter((c) => vals.includes(mm.get(c))) : TL.apsRaw() }); };
+    ms.querySelectorAll('.tl-ms-btn').forEach((b) => b.addEventListener('click', () => {
+      const open = b.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('.tl-ms').forEach(msClose);
+      if (!open) {
+        ms.querySelectorAll('.tl-ms-panel').forEach((p) => { p.hidden = false; });
+        b.setAttribute('aria-expanded', 'true');
+        dash.draw('munlist');
+        ms.querySelectorAll('.tl-ms-search').forEach((s) => s.focus());
+      }
+    }));
+    ms.querySelectorAll('.tl-ms-search').forEach((s) => s.addEventListener('input', () => dash.draw('munlist')));
+    ms.querySelectorAll('.tl-ms-clear').forEach((b) => b.addEventListener('click', () => set([])));
+    ms.querySelectorAll('.tl-ms-done').forEach((b) => b.addEventListener('click', () => msClose(ms)));
+    ms.addEventListener('change', (ev) => {
+      const box = ev.target.closest('input[type=checkbox]');
+      if (!box) return;
+      const cur = window.TL.muns();
+      set(box.checked ? [...new Set([...cur, box.dataset.v])] : cur.filter((v) => v !== box.dataset.v));
+    });
+    ms.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') msClose(ms); });
+  });
+  document.querySelectorAll('.tl-ms:not(.tl-hms):not(.tl-mms)').forEach((ms) => {
     ms.querySelectorAll('.tl-ms-btn').forEach((b) => b.addEventListener('click', () => {
       const open = b.getAttribute('aria-expanded') === 'true';
       document.querySelectorAll('.tl-ms').forEach(msClose);
@@ -5259,7 +5366,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     ms.addEventListener('change', (ev) => {
       const box = ev.target.closest('input[type=checkbox]');
       if (!box) return;
-      const TL = window.TL, cur = TL.aps();
+      const TL = window.TL, cur = TL.apsRaw();
       if (box.dataset.code) { TL.toggle(box.dataset.code); return; }
       const codes = (box.dataset.codes || '').split(',').filter(Boolean);
       dash.setParams({ ap: box.checked ? [...new Set([...cur, ...codes])] : cur.filter((c) => !codes.includes(c)) });
@@ -5338,20 +5445,59 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     sel.onchange = () => dash.setParams({ period: sel.value || null });
   });
 
+  // Data period as two lists: the year, then the CDI months of that year (latest first); a new year opens on its latest month
+  const MONTHS_FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const perList = () => { const d = dash.data('periods'); return d.status === 'ok' ? d.data : []; };
+  dash.draw('yearsel', (sel) => {
+    const per = perList(), cur = TL.period();
+    const years = [...new Set(per.map((r) => r.period.slice(0, 4)))].sort().reverse();
+    sel.replaceChildren(...years.map((y) => new Option(y, y)));
+    sel.value = cur ? cur.period.slice(0, 4) : '';
+    sel.onchange = () => { const last = per.filter((r) => r.period.startsWith(sel.value)).pop(); dash.setParams({ period: last ? last.period : null }); };
+  });
+  dash.draw('monthsel', (sel) => {
+    const per = perList(), cur = TL.period();
+    if (!cur) { sel.replaceChildren(); return; }
+    const latest = per.length ? per[per.length - 1].period : '';
+    const list = per.filter((r) => r.period.startsWith(cur.period.slice(0, 4))).reverse();
+    sel.replaceChildren(...list.map((r) => new Option(MONTHS_FULL[Number(r.period.slice(5)) - 1] + (r.period === latest ? ' (latest)' : ''), r.period)));
+    sel.value = cur.period;
+    sel.onchange = () => dash.setParams({ period: sel.value || null });
+  });
+
+  // Municipality filter: the words on its button and its checkbox list
+  dash.draw('munsummary', (el) => {
+    const m = TL.muns();
+    el.textContent = !m.length ? 'All municipalities' : m.length <= 2 ? m.join(', ') : m.length + ' municipalities';
+  });
+  dash.draw('munlist', (el) => {
+    const m = TL.muns(), panel = el.closest('.tl-ms-panel');
+    const q = (((panel && panel.querySelector('.tl-ms-search')) || {}).value || '').trim().toLowerCase();
+    const all = [...new Set(TL.apMun().values())].filter(Boolean).sort((a, b) => a.localeCompare(b)).filter((n) => !q || n.toLowerCase().includes(q));
+    el.replaceChildren(...all.map((n) => {
+      const l = document.createElement('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.checked = m.includes(n); c.dataset.v = n;
+      l.append(c, n);
+      return l;
+    }));
+    if (!all.length) el.replaceChildren('No municipality matches');
+  });
+
   // The words on the multi-select button
   dash.draw('apsummary', (el) => {
-    const a = TL.aps();
+    const raw = TL.apsRaw(), m = TL.muns(), a = TL.aps();
     if (!a.length) { el.textContent = 'All administrative posts'; return; }
+    if (!raw.length && m.length) { el.textContent = 'All posts in ' + (m.length === 1 ? m[0] : m.length + ' municipalities'); return; }
     const names = TL.rows().filter((r) => a.includes(r.ADM2_CODE)).map((r) => r.admin_post);
     el.textContent = a.length === 1 ? (names[0] || '1 selected') : a.length <= 2 ? names.join(', ') : a.length + ' administrative posts';
   });
 
-  // The checkbox list, grouped by municipality, narrowed by the panel's search box
+  // The checkbox list, grouped by municipality (only the ticked municipalities, if any), narrowed by the panel's search box
   dash.draw('aplist', (el) => {
-    const a = TL.aps();
+    const a = TL.apsRaw(), m = TL.muns();
     const panel = el.closest('.tl-ms-panel');
     const q = ((panel && panel.querySelector('.tl-ms-search')) || {}).value || '';
-    const rows = TL.rows().filter((r) => !q || (r.admin_post + ' ' + r.municipality).toLowerCase().includes(q.trim().toLowerCase()));
+    const rows = TL.rows().filter((r) => (!m.length || m.includes(r.municipality)) && (!q || (r.admin_post + ' ' + r.municipality).toLowerCase().includes(q.trim().toLowerCase())));
     const groups = d3.groups(rows, (r) => r.municipality).sort((x, y) => String(x[0]).localeCompare(String(y[0])));
     const box = (checked, attrs, label, cls) => {
       const l = document.createElement('label');
@@ -5693,6 +5839,11 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     TL.hbars(el, items, { rowH: 26 });
   });
 
+  // The operational categories are CDI thresholds: named under the ranking only when it ranks the CDI
+  dash.draw('rankcat', (el) => {
+    el.textContent = TL.layer() === 'CDI' ? ', with the operational category of each administrative post (TL-NDAAP)' : ', coloured as on the map';
+  });
+
   dash.draw('rank', (el) => {
     const kind = el.dataset.kind;
     const click = (code) => () => TL.toggle(code);
@@ -5704,11 +5855,17 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
         .map((r) => ({ code: r.ADM2_CODE, label: r.ADM2_NAME, value: Number(r[field]), text: d3.format('.1f')(Number(r[field])), color: TL.infColor(field, r), tip: [[r.ADM2_NAME + ', ' + r.ADM1_NAME], [TL.indName(), d3.format('.1f')(Number(r[field]))], ['Class', CLASS_LABELS[TL.infClass(field, r)]]] }));
     } else {
       if (!TL.ready(el, 'ap_view', 'periods')) return;
-      const key = TL.layer(), seen = new Set();
+      const key = TL.layer(), seen = new Set(), isCdi = key === 'CDI';
       all = [...TL.rows()].sort(TL.severe(key))
-        // The category tag only on the first bar of each category; after it, the value in the category's colour
-        .map((r) => { const k = TL.aaClass(r.CDI), first = k >= 0 && !seen.has(k); if (first) seen.add(k); return { code: r.ADM2_CODE, label: r.admin_post, value: r[key], text: TL.fmt(key, r[key]), color: TL.cdiColor(key, r),
-          textColor: k < 0 ? null : TL.AATEXT[k], tag: first ? [TL.AA[k], ...TL.AATAG[k]] : null, tagSpace: true, tip: [[r.admin_post + ', ' + r.municipality], [CDI_LAYERS[key].name, TL.fmt(key, r[key])], ['Operational category', k < 0 ? '—' : TL.AA[k]]] }; });
+        // CDI only: the operational category tag on the first bar of each category, then the value in the category's colour.
+        // The categories are thresholds on the CDI, so the other indicators show their value alone, in the colour of its bar
+        .map((r) => {
+          const tip = [[r.admin_post + ', ' + r.municipality], [CDI_LAYERS[key].name, TL.fmt(key, r[key])]], color = TL.cdiColor(key, r);
+          if (!isCdi) return { code: r.ADM2_CODE, label: r.admin_post, value: r[key], text: TL.fmt(key, r[key]), color, textColor: '#404040', tip };
+          const k = TL.aaClass(r.CDI), first = k >= 0 && !seen.has(k); if (first) seen.add(k);
+          return { code: r.ADM2_CODE, label: r.admin_post, value: r[key], text: TL.fmt(key, r[key]), color,
+            textColor: k < 0 ? null : TL.AATEXT[k], tag: first ? [TL.AA[k], ...TL.AATAG[k]] : null, tagSpace: true, tip: [...tip, ['Operational category', k < 0 ? '—' : TL.AA[k]]] };
+        });
     }
     // Top 30 on the overview page (the list then matches the map's height), top 10 on the risk page
     const top = kind === 'cdi' ? 30 : 10;
@@ -5796,7 +5953,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     const per = TL.hperiods(), rows = TL.hrows();
     if (!per.length) { el.textContent = 'No data for this selection'; return; }
     const total = new Set(rows.map((r) => r.admin_post)).size;
-    const W = Math.max(340, el.clientWidth || 760), H = 320, left = 40, top = 34, bottom = 52;
+    const W = Math.max(340, el.clientWidth || 760), H = 344, left = 40, top = 34, bottom = 76;
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`);
     const right = TL.measure(svg, TL.AA, 'tl-lab') + 44;
     const x = d3.scalePoint(per.map((p) => p.period), [left + 8, W - right]).padding(0.2);
@@ -5815,17 +5972,30 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
       if (i && p.month === 1) svg.append('line').attr('x1', x(p.period) - step / 2).attr('x2', x(p.period) - step / 2).attr('y1', top - 6).attr('y2', H - bottom + 20)
         .style('stroke', '#808080').style('stroke-dasharray', '2 3');
     });
-    d3.groups(per, (p) => p.year).forEach(([yr, list]) => svg.append('text').attr('class', 'tl-lab').attr('x', (x(list[0].period) + x(list[list.length - 1].period)) / 2).attr('y', H - bottom + 38)
+    d3.groups(per, (p) => p.year).forEach(([yr, list]) => svg.append('text').attr('class', 'tl-lab').attr('x', (x(list[0].period) + x(list[list.length - 1].period)) / 2).attr('y', H - bottom + 62)
       .attr('text-anchor', 'middle').style('font-weight', 700).text(yr));
+    // Under the months: the ENSO component of the CDI in each month (0 no El Niño signal, 0.5 developing, 1 El Niño), in runs of equal months
+    const ens = new Map(); rows.forEach((r) => { if (!ens.has(r.period) && r.ENSO != null && r.ENSO !== '') ens.set(r.period, Number(r.ENSO)); });
+    const ENS = { 0: ['#E8EAED', '#404040', 'No El Niño signal (ENSO score 0)'], 0.5: ['#FDE2C4', '#8A4300', 'Developing'], 1: ['#FDB863', '#5C2E00', 'El Niño (ENSO score 1)'] };
+    const runs = []; per.forEach((p) => { const v = ens.get(p.period); if (v == null || !ENS[v]) return; const l = runs[runs.length - 1]; if (l && l.v === v && l.end === per.indexOf(p) - 1) { l.end += 1; l.b = p; } else runs.push({ v, a: p, b: p, end: per.indexOf(p) }); });
+    if (runs.length) svg.append('text').attr('class', 'tl-ax').attr('x', left - 6).attr('y', H - bottom + 37).attr('text-anchor', 'end').text('ENSO');
+    runs.forEach((r) => {
+      const x0 = x(r.a.period) - step / 2 + 1, x1 = x(r.b.period) + step / 2 - 1, [fill, ink, name] = ENS[r.v];
+      svg.append('rect').attr('x', x0).attr('y', H - bottom + 24).attr('width', x1 - x0).attr('height', 18).attr('rx', 3).style('fill', fill);
+      const label = TL.measure(svg, [name], 'tl-ax') + 10 < x1 - x0 ? name : TL.measure(svg, [r.v === 1 ? 'El Niño' : String(r.v)], 'tl-ax') + 6 < x1 - x0 ? (r.v === 1 ? 'El Niño' : String(r.v)) : '';
+      svg.append('text').attr('class', 'tl-ax').attr('x', (x0 + x1) / 2).attr('y', H - bottom + 37).attr('text-anchor', 'middle').style('fill', ink).style('font-weight', 600).text(label)
+        .append('title').text(name);
+    });
     const n = per.map((p) => { const c = [0, 0, 0]; rows.forEach((r) => { if (r.period === p.period) c[TL.aaClass(r.CDI)] += 1; }); return { p, c }; });
     const line = (k) => d3.line().x((d) => x(d.p.period)).y((d) => y(d.c[k])).curve(d3.curveMonotoneX)(n);
-    // Watch and preparedness, and trigger assessment (routine monitoring is the rest, in the tooltip only)
-    const widths = [1.6, 2.4, 3];
-    [1, 2].forEach((k) => svg.append('path').attr('d', line(k)).style('fill', 'none').style('stroke', TL.AALINE[k]).style('stroke-width', widths[k]).style('stroke-linecap', 'round'));
+    // One line per operational category, in the shades of the CDI map and the grid below: routine monitoring light blue
+    // (CDI below 0.60), watch and preparedness light orange (0.60–0.70), trigger assessment dark orange (0.70 or above)
+    const HLINE = ['#92c5de', '#fdb863', '#e08214'], HTEXT = ['#2166ac', '#EE9B33', '#b35806'], widths = [2, 2.4, 3];
+    [0, 1, 2].forEach((k) => svg.append('path').attr('d', line(k)).style('fill', 'none').style('stroke', HLINE[k]).style('stroke-width', widths[k]).style('stroke-linecap', 'round'));
     // Names at the right end, moved apart where they would overlap
-    const last = n[n.length - 1], ends = [1, 2].map((k) => ({ k, y: y(last.c[k]) })).sort((a, b) => a.y - b.y);
+    const last = n[n.length - 1], ends = [0, 1, 2].map((k) => ({ k, y: y(last.c[k]) })).sort((a, b) => a.y - b.y);
     ends.forEach((e, i) => { if (i && e.y - ends[i - 1].y < 15) e.y = ends[i - 1].y + 15; });
-    ends.forEach((e) => svg.append('text').attr('class', 'tl-lab').attr('x', x(last.p.period) + 8).attr('y', e.y + 4).style('fill', TL.AATEXT[e.k]).style('font-weight', 700)
+    ends.forEach((e) => svg.append('text').attr('class', 'tl-lab').attr('x', x(last.p.period) + 8).attr('y', e.y + 4).style('fill', HTEXT[e.k]).style('font-weight', 700)
       .text(TL.AA[e.k]));
     // Hover: a guide line and the month's three counts
     const tip = TL.tip(el), guide = svg.append('line').attr('y1', top).attr('y2', H - bottom).style('stroke', '#1a1a1a').style('stroke-width', 0.6).style('display', 'none');
@@ -5988,6 +6158,67 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
     ['ln_weak', 'Weak La Niña: −0.5°C ≥ index > −1.0°C', '#e3e7fb', '#4a5fd8'], ['ln_moderate', 'Moderate La Niña: −1.0°C ≥ index > −1.5°C', '#b6c1f5', '#4a5fd8'],
     ['ln_strong', 'Strong La Niña: −1.5°C ≥ index > −2.0°C', '#6e86f0', '#3a4fcf'], ['ln_vstrong', 'Very Strong La Niña: index ≤ −2.0°C', '#2531c8', '#2531c8'],
   ];
+  // ENSO phase timeline, October 2025 to June 2027, as on the OCHA ROAP El Niño snapshot (12 November 2026):
+  // La Niña and neutral over the full height; El Niño as one band with its phases under it; a red marker at today's month
+  dash.draw('ensophase', (el) => {
+    el.replaceChildren();
+    const D = (s) => new Date(s + 'T00:00:00');
+    const t0 = D('2025-10-01'), t1 = D('2027-07-01'), W = 1300, H = 292, L0 = 10, L1 = 1290;
+    const x = d3.scaleTime([t0, t1], [L0, L1]);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .attr('aria-label', 'ENSO phases from the weak La Niña of late 2025, through neutral, to a very strong El Niño peaking October to December 2026 and decaying in 2027, with forecast milestones and the current month marked');
+    const COND = 'Roboto Condensed, Roboto, Arial';
+    const yTop = 84, yMid = 108, yBot = 146;
+    const seg = (a, b, y0, y1, fill, label, ink) => {
+      svg.append('rect').attr('x', x(D(a))).attr('y', y0).attr('width', x(D(b)) - x(D(a))).attr('height', y1 - y0).attr('fill', fill);
+      svg.append('text').attr('x', (x(D(a)) + x(D(b))) / 2).attr('y', (y0 + y1) / 2 + 6).attr('text-anchor', 'middle')
+        .style('font-family', COND).style('font-weight', 700).style('font-size', y1 - y0 > 30 ? '17px' : '14px').style('letter-spacing', '.04em').attr('fill', ink).text(label);
+    };
+    // The three ENSO states, and the phases of El Niño
+    // In the dashboard's ENSO colours (as the ENSO probabilities chart): La Niña light blue, neutral grey, El Niño in light-to-mid orange
+    seg('2025-10-01', '2026-02-01', yTop, yBot, '#CDEBF8', 'LA NIÑA (WEAK)', '#005A8A');
+    seg('2026-02-01', '2026-06-01', yTop, yBot, '#EEEFF1', 'NEUTRAL', '#404040');
+    seg('2026-06-01', '2027-07-01', yTop, yMid, '#FDE2C4', '', '#8A4300');
+    // (named at its left end, clear of the marker for today)
+    svg.append('text').attr('x', x(D('2026-06-01')) + 12).attr('y', (yTop + yMid) / 2 + 5).style('font-family', COND).style('font-weight', 700).style('font-size', '14px')
+      .style('letter-spacing', '.04em').attr('fill', '#8A4300').text('EL NIÑO');
+    seg('2026-06-01', '2026-08-01', yMid, yBot, '#FDD3A6', 'ONSET', '#5C2E00');
+    seg('2026-08-01', '2026-10-01', yMid, yBot, '#FBB56E', 'STRONG', '#5C2E00');
+    seg('2026-10-01', '2027-01-01', yMid, yBot, '#F58220', 'PEAK', '#3D1F00');
+    seg('2027-01-01', '2027-07-01', yMid, yBot, '#FEF1E3', 'DECAY (FORECAST)', '#8A4300');
+    svg.append('line').attr('x1', x(D('2026-06-01'))).attr('x2', x(D('2026-06-01'))).attr('y1', yTop).attr('y2', yBot).attr('stroke', '#fff').attr('stroke-width', 1.5);
+    // Forecast milestones: above or below the band, each on a stalk with a dot
+    const MS = [
+      ['2026-03-15', 'below', 'end', 'Neutral', 'La Niña faded'],
+      ['2026-04-29', 'above', 'middle', 'WMO GSCO', 'El Niño odds 20→61→79%'],
+      ['2026-06-01', 'below', 'start', 'WMO update', '80% Jun–Aug, ≥90% after'],
+      ['2026-08-13', 'above', 'middle', 'NOAA Advisory', '+1.4 °C · >90% very strong'],
+      ['2026-10-08', 'above', 'start', 'NOAA strength outlook', '100% very strong Sep–Nov, Oct–Dec'],
+      ['2026-11-12', 'below', 'start', 'Forecast peak', 'Peak ~Dec · WMO up to +3.8 °C Nov–Jan'],
+    ];
+    MS.forEach(([d, side, anchor, head, sub]) => {
+      const xx = x(D(d)), up = side === 'above', yd = up ? 62 : 168, dx = anchor === 'end' ? -4 : anchor === 'start' ? 4 : 0;
+      svg.append('line').attr('x1', xx).attr('x2', xx).attr('y1', up ? yd : yBot).attr('y2', up ? yTop : yd).attr('stroke', '#808080').attr('stroke-width', 1);
+      svg.append('circle').attr('cx', xx).attr('cy', yd).attr('r', 3.5).attr('fill', '#595959');
+      svg.append('text').attr('x', xx + dx).attr('y', up ? 22 : 194).attr('text-anchor', anchor).style('font-family', COND).style('font-weight', 700).style('font-size', '16px').attr('fill', '#000').text(head);
+      svg.append('text').attr('x', xx + dx).attr('y', up ? 44 : 215).attr('text-anchor', anchor).style('font-size', '14.5px').attr('fill', '#404040').text(sub);
+    });
+    // Today: a red arrow above the band and a line through it
+    const now = new Date(), nx = x(now < t0 ? t0 : now > t1 ? t1 : now);
+    svg.append('line').attr('x1', nx).attr('x2', nx).attr('y1', 78).attr('y2', yBot + 8).attr('stroke', '#ED1847').attr('stroke-width', 2.5);
+    svg.append('path').attr('d', `M${nx - 8},64 L${nx + 8},64 L${nx},79 Z`).attr('fill', '#ED1847');
+    svg.append('text').attr('x', nx - 12).attr('y', 76).attr('text-anchor', 'end').style('font-family', COND).style('font-weight', 700).style('font-size', '15px').attr('fill', '#B0103A').text('NOW');
+    // Months and years
+    const yA = 238;
+    svg.append('line').attr('x1', L0).attr('x2', L1).attr('y1', yA).attr('y2', yA).attr('stroke', '#808080');
+    d3.timeMonths(t0, t1).forEach((m) => {
+      const a = x(m), b = x(d3.timeMonth.offset(m, 1));
+      svg.append('line').attr('x1', a).attr('x2', a).attr('y1', yA).attr('y2', yA + 5).attr('stroke', '#808080');
+      svg.append('text').attr('x', (a + b) / 2).attr('y', yA + 20).attr('text-anchor', 'middle').style('font-size', '14px').attr('fill', '#595959').text(TL.MON[m.getMonth()][0]);
+      if (m.getMonth() === 0 || +m === +t0) svg.append('text').attr('x', a).attr('y', yA + 44).style('font-family', COND).style('font-weight', 700).style('font-size', '15px').attr('fill', '#1A1A1A').text(m.getFullYear());
+    });
+  });
+
   const outlook = () => { const d = dash.data('enso_outlook'); return d.status === 'ok' ? d.data.map((r) => ({ ...r, ...Object.fromEntries(['p5', 'p15', 'p25', 'p50', 'p75', 'p85', 'p95', 'la_nina', 'neutral', 'el_nino'].map((k) => [k, Number(r[k])])) })) : []; };
 
   dash.draw('enso', (el) => {
