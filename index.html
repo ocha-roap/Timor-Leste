@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Timor-Leste: El Niño Situation and Outlook</title>
+  <title>Timor-Leste: Agricultural Drought Decision Support Platform (CDI)</title>
   <link rel="stylesheet" href="https://api.mapbox.com/mapbox-gl-js/v3.8.0/mapbox-gl.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&family=Roboto:wght@400;500;700&display=swap">
   <script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script>
@@ -3791,6 +3791,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
   .tl-title { margin: 0; font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 1.9rem); line-height: 1.12; color: var(--brand); text-transform: uppercase; text-wrap: balance; }
   .tl-subtitle { margin: 0; max-width: 78ch; font-size: 14px; line-height: 1.45; color: var(--color-fg); }
   .tl-intro { display: grid; gap: 2px; padding: 0 2px; }
+  .tl-subtitle { margin: 4px 0 0; font-size: clamp(1rem, 1.6vw, 1.2rem); font-weight: 600; line-height: 1.2; color: #1a1a1a; }
   .tl-asof { margin: 2px 0 0; font-size: 12px; font-style: italic; font-weight: 400; color: #404040; }
   /* OCHA Humanitarian Icon on each key figure */
   .tl-ico { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, transparent); margin-bottom: 2px; }
@@ -3820,7 +3821,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
   /* Sections as rounded cards */
   .tl-block { display: grid; gap: 10px; align-content: start; min-width: 0; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--r-lg); padding: 20px 22px; box-shadow: var(--soft); }
   .tl-block > div:not(.tl-chart):not(.tl-tablebox):not(.tl-mapframe):not(.tl-seg):not(.tl-filters):not(.tl-keyrow):not(.tl-stats):not(.tl-prio):not(.tl-partners):not(.tl-hfilters):not(.tl-hkey):not(.tl-kfrow) { display: grid; gap: 10px; }
-  .tl-h { margin: 0; font-weight: 700; font-size: 17px; line-height: 1.3; }
+  .tl-h { margin: 0; font-weight: 700; font-size: 17px; line-height: 1.3; color: #002E6E; }
   .tl-note { margin: 0; font-size: 13px; color: var(--color-fg-muted); line-height: 1.5; }
   .tl-filters { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: end; padding: 14px 18px; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--r-lg); box-shadow: var(--soft); }
   .tl-field { display: grid; gap: 6px; font-size: 12px; font-weight: 500; color: var(--color-fg-muted); min-width: 0; }
@@ -4065,8 +4066,8 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
 <div class="tl">
   <header class="tl-head" id="top">
     <div class="tl-head-text">
-      <span class="tl-eyebrow">Agricultural drought decision support platform</span>
-      <h1 class="tl-title">Timor-Leste: El Niño Situation and Outlook</h1>
+      <h1 class="tl-title">Agricultural drought decision support platform</h1>
+      <p class="tl-subtitle">Timor-Leste Combined Drought Index (CDI)</p>
       <p class="tl-asof">Analysis as of September–November 2026 · CDI for <span data-draw="period" data-source="periods" data-field="label">—</span></p>
     </div>
     <!-- Partner logos: Ministry of Agriculture, Livestock, Fisheries and Forestry (MAPPF), FAO -->
@@ -4094,6 +4095,7 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
   <section class="tl-page" id="page-overview" data-page="overview">
     <!-- Country summary: OCHA ROAP El Niño snapshot, Timor-Leste country profile -->
     <div class="tl-summary">
+      <h2 class="tl-h">El Niño Situation and Outlook</h2>
       <p class="tl-lead">The <b class="tl-hl-cdi">Combined Drought Index (CDI)</b> is a drought monitoring and early warning tool designed to detect emerging drought conditions, assess drought severity, and support the activation of Anticipatory Action in Timor-Leste. The <span class="tl-hl-cdi">CDI</span> integrates key drought indicators, including <b>rainfall anomalies, soil moisture, vegetation health, and rainfall forecasts</b>, to identify areas at risk of drought and provide early warning information up to three months in advance.</p>
       <p class="tl-lead">The CDI was developed by the <b class="tl-hl-org">Ministry of Agriculture, Livestock, Fisheries and Forestry (MALFF)</b>, with technical support from the <b>Food and Agriculture Organization of the United Nations (FAO)</b>, under the project <i>“Enhancing Early Warning Systems to Build Greater Resilience to Hydro-Meteorological Hazards in Timor-Leste,”</i> led by the <b>United Nations Environment Programme (UNEP)</b> and funded by the <b class="tl-hl-org">Green Climate Fund (GCF)</b> since 2023.</p>
       <p class="tl-lead">To improve accessibility and facilitate timely decision-making, the <b>United Nations Office for the Coordination of Humanitarian Affairs (OCHA)</b>, in collaboration with FAO, transformed the CDI into an interactive dashboard. The dashboard provides accessible drought monitoring information, helping government institutions and humanitarian partners identify areas at greatest risk of drought, monitor emerging conditions, and support the timely activation of Anticipatory Action to minimize potential impacts on agricultural production, livelihoods, and food security.</p>
@@ -5834,6 +5836,18 @@ Viqueque,Lacluta,TL1305,62.45,36.81,1496</script>
       });
       map.addControl(new mapboxgl.AttributionControl({ compact: true, customAttribution: 'UN OCHA ROAP' }));
       map.touchZoomRotate.disableRotation();
+      // Zoom out no further than a little beyond the whole country (Timor and its neighbouring islands in view).
+      // Relative to the zoom that fits Timor-Leste in this map's own size, so the limit looks the same on any screen;
+      // set again on every resize (a map on a hidden page has no size until its page is shown)
+      const ZOOM_OUT_MARGIN = 0.45;
+      const lockZoomOut = () => {
+        const c = map.getContainer();
+        if (!c.clientWidth || !c.clientHeight) return;
+        const cam = map.cameraForBounds(TLS_BOUNDS, { padding: 24 });
+        if (cam && Number.isFinite(cam.zoom)) map.setMinZoom(Math.max(0, cam.zoom - ZOOM_OUT_MARGIN));
+      };
+      lockZoomOut();
+      map.on('resize', lockZoomOut);
       M = TL.maps[kind] = { el, map, ready: false, fc, lines, names, tipLines, tip: TL.tip(el.parentElement) };
       // As soon as the style is parsed, not after every tile and font has arrived (which can take many seconds)
       map.once('style.load', () => {
